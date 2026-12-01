@@ -4,5 +4,5 @@ import com.jcaa.usersmanagement.domain.model.UserModel;
 import java.util.List;
 
 public interface GetAllUsersUseCase {
-  List<UserModel> execute();
+    List<UserModel> execute();
 }
