@@ -1,4 +1,4 @@
-# Users Management Desktop — Hexagonal Architecture & DDD
+# Gestión de Trabajos de Grado — Hexagonal Architecture & DDD
 
 ![Java](https://img.shields.io/badge/Java-17%2B-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
 ![MySQL](https://img.shields.io/badge/MySQL_Aiven-SSL_Enabled-4479A1?style=for-the-badge&logo=mysql&logoColor=white)
@@ -62,7 +62,7 @@ Por seguridad, las credenciales no están quemadas en el repositorio (`applicati
 
 1. Clona el repositorio:
    ```bash
-   git clone [https://github.com/AshleeMelissaRubio/users-management-desktop-hexagonal-ddd.git](https://github.com/AshleeMelissaRubio/users-management-desktop-hexagonal-ddd.git)
+   git clone [https://github.com/AshleeMelissaRubio/gestion-trabajos-de-grado.git](https://github.com/AshleeMelissaRubio/gestion-trabajos-de-grado.git)
    ```
 2. Abre el proyecto en **IntelliJ IDEA** como proyecto Maven y espera a que descargue las dependencias.
 3. Configura las variables de entorno en **Run → Edit Configurations...**.
