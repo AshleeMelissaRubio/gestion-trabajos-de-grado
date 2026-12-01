@@ -1,6 +1,7 @@
 package com.jcaa.usersmanagement;
 
 import com.jcaa.usersmanagement.infrastructure.config.DependencyContainer;
+import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.CeaQueriesCli;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.TeacherManagementCli;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.TfcManagementCli;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.UserManagementCli;
@@ -27,6 +28,7 @@ public final class Main {
         console.println("  [1] Users Management");
         console.println("  [2] Teachers Management");
         console.println("  [3] TFC Management");
+        console.println("  [4] CEA Analytical Queries (SQL)");
         console.println("  [0] Exit");
         console.println("==================================");
 
@@ -36,6 +38,7 @@ public final class Main {
           case "1" -> new UserManagementCli(container.userController(), console).start();
           case "2" -> new TeacherManagementCli(container.teacherController(), console).start();
           case "3" -> new TfcManagementCli(container.tfcController(), console).start();
+          case "4" -> new CeaQueriesCli(container.ceaQueryController(), console).start();
           case "0" -> {
             running = false;
             console.println("Goodbye!");

@@ -22,9 +22,11 @@ import com.jcaa.usersmanagement.infrastructure.adapter.email.JavaMailEmailSender
 import com.jcaa.usersmanagement.infrastructure.adapter.email.SmtpConfig;
 import com.jcaa.usersmanagement.infrastructure.adapter.persistence.config.DatabaseConfig;
 import com.jcaa.usersmanagement.infrastructure.adapter.persistence.config.DatabaseConnectionFactory;
+import com.jcaa.usersmanagement.infrastructure.adapter.persistence.repository.CeaQueryRepositoryMySQL;
 import com.jcaa.usersmanagement.infrastructure.adapter.persistence.repository.TeacherRepositoryMySQL;
 import com.jcaa.usersmanagement.infrastructure.adapter.persistence.repository.TfcRepositoryMySQL;
 import com.jcaa.usersmanagement.infrastructure.adapter.persistence.repository.UserRepositoryMySQL;
+import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.controller.CeaQueryController;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.controller.TeacherController;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.controller.TfcController;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.controller.UserController;
@@ -50,6 +52,7 @@ public final class DependencyContainer {
   private final UserController userController;
   private final TeacherController teacherController;
   private final TfcController tfcController;
+  private final CeaQueryController ceaQueryController;
 
   public DependencyContainer() {
     final AppProperties properties = new AppProperties();
@@ -128,6 +131,11 @@ public final class DependencyContainer {
                     deleteTfcUseCase,
                     getTfcByIdUseCase,
                     getAllTfcsUseCase);
+
+    // --- Módulo de Consultas Analíticas CEA ---
+    final CeaQueryRepositoryMySQL ceaQueryRepository = new CeaQueryRepositoryMySQL(connection);
+    final CeaQueryService ceaQueryService = new CeaQueryService(ceaQueryRepository);
+    this.ceaQueryController = new CeaQueryController(ceaQueryService);
   }
 
   public UserController userController() {
@@ -140,6 +148,10 @@ public final class DependencyContainer {
 
   public TfcController tfcController() {
     return tfcController;
+  }
+
+  public CeaQueryController ceaQueryController() {
+    return ceaQueryController;
   }
 
   private static Connection buildDatabaseConnection(final AppProperties properties) {
