@@ -3,12 +3,6 @@
 -- Gestión de Usuarios y TFC - Arquitectura Hexagonal
 -- =============================================
 
-CREATE DATABASE IF NOT EXISTS crud_usuarios
-    CHARACTER SET utf8mb4
-    COLLATE utf8mb4_unicode_ci;
-
-USE crud_usuarios;
-
 -- ---------------------------------------------
 -- Tabla: users
 -- ---------------------------------------------
