@@ -1,8 +1,10 @@
 package com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli;
 
+import com.jcaa.usersmanagement.application.service.ReportExportService;
 import com.jcaa.usersmanagement.application.service.dto.query.CeaQueryResultDto;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.io.ConsoleIO;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.controller.CeaQueryController;
+import java.nio.file.Path;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 
@@ -13,6 +15,7 @@ public final class CeaQueriesCli {
             "  ============================================================";
 
     private final CeaQueryController controller;
+    private final ReportExportService exportService;
     private final ConsoleIO console;
     private CeaQueryResultDto lastResult;
 
@@ -29,23 +32,20 @@ public final class CeaQueriesCli {
                     case 3 -> executeQuery3ByTeacherDni();
                     case 4 -> executeQuery4CountPerTeacher();
                     case 5 -> executeQuery5TeachersMoreThanN();
+                    case 6 -> exportLastResult();
                     case 0 -> {
                         console.println("  Returning to Main Menu...");
                         running = false;
                     }
                     default -> console.println("  Invalid option. Please try again.");
                 }
-            } catch (final IllegalArgumentException e) {
-                console.println("  [Validation Error] " + e.getMessage());
+            } catch (final IllegalArgumentException | IllegalStateException e) {
+                console.println("  [Notice] " + e.getMessage());
             } catch (final RuntimeException e) {
-                console.println("  [Database/System Error] Could not complete query: " + e.getMessage());
+                console.println("  [System Error] Could not complete operation: " + e.getMessage());
                 console.println("  Returning safely to CEA Queries menu...");
             }
         }
-    }
-
-    public CeaQueryResultDto getLastResult() {
-        return lastResult;
     }
 
     private void executeQuery1ByStatus() {
@@ -73,6 +73,16 @@ public final class CeaQueriesCli {
         renderResult(controller.findTeachersWithMoreThanNTfcs(minTfcs));
     }
 
+    private void exportLastResult() {
+        if (lastResult == null) {
+            console.println("  [Notice] Execute at least one query (options 1-5) before exporting.");
+            return;
+        }
+        final String format = console.readRequired("  Enter export format (JSON / EXCEL / PDF): ");
+        final Path exportedPath = exportService.exportReport(lastResult, format);
+        console.println("  [Success] Report exported successfully to: " + exportedPath);
+    }
+
     private void renderResult(final CeaQueryResultDto result) {
         this.lastResult = result;
         console.println();
@@ -98,13 +108,14 @@ public final class CeaQueriesCli {
     private void printMenu() {
         console.println();
         console.println(BORDER);
-        console.println("    CEA Analytical Queries (TFC & Teachers - JDBC)");
+        console.println("    CEA Analytical Queries & Report Export (TFC & Teachers)");
         console.println(BORDER);
         console.println("    [1] Query 1: TFCs by status (PROPOSED / APPROVED / REJECTED)");
         console.println("    [2] Query 2: TFCs by start year");
         console.println("    [3] Query 3: TFCs with advisor details by teacher DNI (JOIN)");
         console.println("    [4] Query 4: Total TFCs supervised per teacher (LEFT JOIN + COUNT)");
         console.println("    [5] Query 5: Teachers supervising more than N TFCs (HAVING)");
+        console.println("    [6] Export last query result (JSON / EXCEL / PDF)");
         console.println("    [0] Back to Main Menu");
         console.println(BORDER);
     }

@@ -20,6 +20,9 @@ import com.jcaa.usersmanagement.application.port.in.UpdateUserUseCase;
 import com.jcaa.usersmanagement.application.service.*;
 import com.jcaa.usersmanagement.infrastructure.adapter.email.JavaMailEmailSenderAdapter;
 import com.jcaa.usersmanagement.infrastructure.adapter.email.SmtpConfig;
+import com.jcaa.usersmanagement.infrastructure.adapter.export.ExcelReportExportStrategy;
+import com.jcaa.usersmanagement.infrastructure.adapter.export.JsonReportExportStrategy;
+import com.jcaa.usersmanagement.infrastructure.adapter.export.PdfReportExportStrategy;
 import com.jcaa.usersmanagement.infrastructure.adapter.persistence.config.DatabaseConfig;
 import com.jcaa.usersmanagement.infrastructure.adapter.persistence.config.DatabaseConnectionFactory;
 import com.jcaa.usersmanagement.infrastructure.adapter.persistence.repository.CeaQueryRepositoryMySQL;
@@ -33,6 +36,7 @@ import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.controller.Use
 
 import jakarta.validation.Validator;
 import java.sql.Connection;
+import java.util.List;
 
 public final class DependencyContainer {
 
@@ -53,6 +57,7 @@ public final class DependencyContainer {
   private final TeacherController teacherController;
   private final TfcController tfcController;
   private final CeaQueryController ceaQueryController;
+  private final ReportExportService reportExportService;
 
   public DependencyContainer() {
     final AppProperties properties = new AppProperties();
@@ -136,6 +141,14 @@ public final class DependencyContainer {
     final CeaQueryRepositoryMySQL ceaQueryRepository = new CeaQueryRepositoryMySQL(connection);
     final CeaQueryService ceaQueryService = new CeaQueryService(ceaQueryRepository);
     this.ceaQueryController = new CeaQueryController(ceaQueryService);
+
+    // --- Módulo de Exportación de Reportes (Patrón Strategy) ---
+    this.reportExportService =
+            new ReportExportService(
+                    List.of(
+                            new JsonReportExportStrategy(),
+                            new ExcelReportExportStrategy(),
+                            new PdfReportExportStrategy()));
   }
 
   public UserController userController() {
@@ -152,6 +165,10 @@ public final class DependencyContainer {
 
   public CeaQueryController ceaQueryController() {
     return ceaQueryController;
+  }
+
+  public ReportExportService reportExportService() {
+    return reportExportService;
   }
 
   private static Connection buildDatabaseConnection(final AppProperties properties) {
