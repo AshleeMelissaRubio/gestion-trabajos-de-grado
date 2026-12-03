@@ -58,6 +58,7 @@ public final class DependencyContainer {
   private final TfcController tfcController;
   private final CeaQueryController ceaQueryController;
   private final ReportExportService reportExportService;
+  private final ReportNotificationService reportNotificationService; // <-- 1. NUEVO CAMPO
 
   public DependencyContainer() {
     final AppProperties properties = new AppProperties();
@@ -149,6 +150,9 @@ public final class DependencyContainer {
                             new JsonReportExportStrategy(),
                             new ExcelReportExportStrategy(),
                             new PdfReportExportStrategy()));
+
+    // --- Módulo de Notificación de Reportes por Correo SMTP ---
+    this.reportNotificationService = new ReportNotificationService(emailSender); // <-- 2. NUEVA INSTANCIA
   }
 
   public UserController userController() {
@@ -169,6 +173,10 @@ public final class DependencyContainer {
 
   public ReportExportService reportExportService() {
     return reportExportService;
+  }
+
+  public ReportNotificationService reportNotificationService() { // <-- 3. NUEVO GETTER
+    return reportNotificationService;
   }
 
   private static Connection buildDatabaseConnection(final AppProperties properties) {

@@ -38,7 +38,7 @@ public final class Main {
           case "1" -> new UserManagementCli(container.userController(), console).start();
           case "2" -> new TeacherManagementCli(container.teacherController(), console).start();
           case "3" -> new TfcManagementCli(container.tfcController(), console).start();
-          case "4" -> new CeaQueriesCli(container.ceaQueryController(), container.reportExportService(), console).start();
+          case "4" -> new CeaQueriesCli(container.ceaQueryController(), container.reportExportService(), container.reportNotificationService(), console).start();
           case "0" -> {
             running = false;
             console.println("Goodbye!");

@@ -1,6 +1,7 @@
 package com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli;
 
 import com.jcaa.usersmanagement.application.service.ReportExportService;
+import com.jcaa.usersmanagement.application.service.ReportNotificationService;
 import com.jcaa.usersmanagement.application.service.dto.query.CeaQueryResultDto;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.io.ConsoleIO;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.controller.CeaQueryController;
@@ -16,8 +17,11 @@ public final class CeaQueriesCli {
 
     private final CeaQueryController controller;
     private final ReportExportService exportService;
+    private final ReportNotificationService notificationService;
     private final ConsoleIO console;
+
     private CeaQueryResultDto lastResult;
+    private String lastExportedFormat;
 
     public void start() {
         boolean running = true;
@@ -33,6 +37,7 @@ public final class CeaQueriesCli {
                     case 4 -> executeQuery4CountPerTeacher();
                     case 5 -> executeQuery5TeachersMoreThanN();
                     case 6 -> exportLastResult();
+                    case 7 -> notifyLastExportedReport();
                     case 0 -> {
                         console.println("  Returning to Main Menu...");
                         running = false;
@@ -80,11 +85,49 @@ public final class CeaQueriesCli {
         }
         final String format = console.readRequired("  Enter export format (JSON / EXCEL / PDF): ");
         final Path exportedPath = exportService.exportReport(lastResult, format);
-        console.println("  [Success] Report exported successfully to: " + exportedPath);
+        this.lastExportedFormat = format.trim().toUpperCase();
+
+        console.println();
+        console.println("  [Export Status] SUCCESS -> File saved at: " + exportedPath);
+
+        final String sendMail =
+                console.readRequired("  Do you want to send an email notification now? (Y/N): ");
+        if ("Y".equalsIgnoreCase(sendMail.trim()) || "S".equalsIgnoreCase(sendMail.trim())) {
+            sendNotificationSafely(lastResult, lastExportedFormat);
+        } else {
+            console.println("  [Notification Status] SKIPPED -> Exported file preserved.");
+        }
+    }
+
+    private void notifyLastExportedReport() {
+        if (lastResult == null || lastExportedFormat == null) {
+            console.println(
+                    "  [Notice] Run a query (1-5) and export it (6) before sending a notification.");
+            return;
+        }
+        sendNotificationSafely(lastResult, lastExportedFormat);
+    }
+
+    private void sendNotificationSafely(final CeaQueryResultDto result, final String format) {
+        final String recipient =
+                console.readRequired("  Enter recipient email address for notification: ");
+        try {
+            notificationService.notifyReportGenerated(recipient, result, format);
+            console.println(
+                    "  [Notification Status] SUCCESS -> Email sent to: " + recipient.trim());
+        } catch (final RuntimeException e) {
+            console.println(
+                    "  [Notification Status] FAILED -> Could not send email ("
+                            + e.getMessage()
+                            + ").");
+            console.println(
+                    "  [Recovery] Your exported report file was preserved safely in reports/.");
+        }
     }
 
     private void renderResult(final CeaQueryResultDto result) {
         this.lastResult = result;
+        this.lastExportedFormat = null;
         console.println();
         console.println(BORDER);
         console.println("  REPORT: " + result.queryTitle());
@@ -116,6 +159,7 @@ public final class CeaQueriesCli {
         console.println("    [4] Query 4: Total TFCs supervised per teacher (LEFT JOIN + COUNT)");
         console.println("    [5] Query 5: Teachers supervising more than N TFCs (HAVING)");
         console.println("    [6] Export last query result (JSON / EXCEL / PDF)");
+        console.println("    [7] Notify last exported report via SMTP email");
         console.println("    [0] Back to Main Menu");
         console.println(BORDER);
     }
